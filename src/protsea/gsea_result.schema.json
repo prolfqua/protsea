@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/prolfqua/protsea/main/src/protsea/gsea_result.schema.json",
+  "title": "protsea GSEA result document",
+  "description": "Shared GSEA exchange document (protsea-gsea-json): per contrast a gene pool and enrichment categories, plus the ranked input of each contrast. Written by stringdbpy, protseaR and ptm-pipeline; read by protsea and protseaR.",
+  "type": "object",
+  "required": ["data", "rank_lists"],
+  "properties": {
+    "data": {
+      "type": "object",
+      "description": "Contrast name to its results.",
+      "additionalProperties": { "$ref": "#/$defs/contrast" }
+    },
+    "rank_lists": {
+      "type": "object",
+      "description": "Contrast name to its ranked input.",
+      "additionalProperties": { "$ref": "#/$defs/rank_list" }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Producer-specific run information.",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": ["string", "number", "boolean", "null"] },
+          { "type": "array", "items": { "type": ["string", "number"] } }
+        ]
+      }
+    },
+    "links": {
+      "type": "object",
+      "description": "Contrast name to a result page URL.",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "contrast": {
+      "type": "object",
+      "required": ["contrast", "gene_pool", "categories"],
+      "additionalProperties": false,
+      "properties": {
+        "contrast": { "type": "string" },
+        "gene_pool": {
+          "type": "object",
+          "description": "protein_id to the mapped input protein; shared by all categories of the contrast.",
+          "additionalProperties": { "$ref": "#/$defs/gene_hit" }
+        },
+        "categories": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/category" }
+        }
+      }
+    },
+    "gene_hit": {
+      "type": "object",
+      "required": ["protein_id", "label", "input_label", "input_value", "rank"],
+      "additionalProperties": false,
+      "properties": {
+        "protein_id": { "type": "string" },
+        "label": { "type": "string" },
+        "input_label": { "type": "string" },
+        "input_value": { "type": "number" },
+        "rank": { "type": "integer" }
+      }
+    },
+    "category": {
+      "type": "object",
+      "required": ["category", "contrast", "terms"],
+      "additionalProperties": false,
+      "properties": {
+        "category": { "type": "string" },
+        "contrast": { "type": "string" },
+        "terms": { "type": "array", "items": { "$ref": "#/$defs/term" } },
+        "gsea_result": { "$ref": "#/$defs/gsea_result" }
+      }
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "term_id",
+        "category",
+        "description",
+        "enrichment_score",
+        "direction",
+        "fdr",
+        "method",
+        "genes_mapped",
+        "genes_in_set",
+        "gene_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "term_id": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "enrichment_score": { "type": "number" },
+        "direction": { "type": "string" },
+        "fdr": { "type": "number" },
+        "method": { "type": "string" },
+        "genes_mapped": { "type": "integer" },
+        "genes_in_set": { "type": "integer" },
+        "gene_ids": { "type": "array", "items": { "type": "string" } },
+        "leading_edge_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "gsea_result": {
+      "type": "object",
+      "description": "Native result of the enrichment tool, enough to rebuild its result object and running-score plots without rerunning.",
+      "required": [
+        "result",
+        "gene_sets",
+        "params",
+        "param_types",
+        "organism",
+        "set_type",
+        "key_type",
+        "readable",
+        "gene2symbol"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": ["columns", "types", "row_names", "row_name_type"],
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "type": "object",
+              "description": "Column name to its values, one per result row.",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "type": ["string", "number", "null"] }
+              }
+            },
+            "types": {
+              "type": "object",
+              "description": "Column name to its source type.",
+              "additionalProperties": { "type": "string" }
+            },
+            "row_names": { "type": "array", "items": { "type": ["string", "integer"] } },
+            "row_name_type": { "type": "string" }
+          }
+        },
+        "gene_sets": {
+          "type": "object",
+          "description": "Term to its member identifiers.",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "param_types": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "organism": { "type": "string" },
+        "set_type": { "type": "string" },
+        "key_type": { "type": "string" },
+        "readable": { "type": "boolean" },
+        "gene2symbol": {
+          "description": "Identifier to symbol; an empty array when the source wrote an empty map.",
+          "anyOf": [
+            { "type": "object", "additionalProperties": { "type": "string" } },
+            { "type": "array", "maxItems": 0 }
+          ]
+        },
+        "running_scores": {
+          "type": "object",
+          "description": "Term to the tool's running enrichment score along the ranked list.",
+          "additionalProperties": { "type": "array", "items": { "type": "number" } }
+        },
+        "hit_indices": {
+          "type": "object",
+          "description": "Term to the one-based positions of its members in the ranked list.",
+          "additionalProperties": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    },
+    "rank_list": {
+      "type": "object",
+      "required": ["contrast", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "contrast": { "type": "string" },
+        "entries": {
+          "type": "object",
+          "description": "Submitted identifier to its ranking score, in rank order.",
+          "additionalProperties": { "type": "number" }
+        }
+      }
+    }
+  }
+}

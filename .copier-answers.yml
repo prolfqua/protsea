@@ -1,0 +1,11 @@
+# This file is managed by Copier. Do not edit it manually.
+_src_path: .
+author_email: wew@fgcz.ethz.ch
+author_name: Witold Wolski
+copyright_year: '2026'
+description: Shared JSON exchange format for proteomics GSEA results
+distribution_name: protsea
+license_spdx: MIT
+package_name: protsea
+project_name: protsea
+python_min: '3.12'
